@@ -8,7 +8,6 @@
 
 Connecting donors with patients across Pakistan and South Asia — in minutes, not hours.
 
-[![Live Site](https://img.shields.io/badge/Live%20Site-lifelinks.site-C91544?style=flat-square)](https://lifelinks.site)
 [![Frontend](https://img.shields.io/badge/Frontend-Angular%2019%20+%20Vite-DD0031?style=flat-square)](https://angular.dev)
 [![Backend](https://img.shields.io/badge/Backend-ASP.NET%20Core%208-512BD4?style=flat-square)](https://dotnet.microsoft.com)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL-336791?style=flat-square)](https://www.postgresql.org)
@@ -255,6 +254,6 @@ MIT — see [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-Built with care for Pakistan — **[lifelinks.site](https://lifelinks.site)**
+Built with care for Pakistan — **LifeLink Blood Emergency**
 
 </div>
