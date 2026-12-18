@@ -1,0 +1,82 @@
+# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# compiled output
+dist
+tmp
+out-tsc
+*.tsbuildinfo
+.expo
+.expo-shared
+
+# dependencies
+node_modules
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System Files
+.DS_Store
+Thumbs.db
+
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
+
+# Replit — never commit these
+.replit
+.replitignore
+**/.replit-artifact/
+.cache/
+.local/
+.agents/
+
+# Environment secrets — NEVER commit real values
+.env
+.env.*
+!.env.example
+
+# .NET build output
+**/bin/
+**/obj/
+**/publish/
+
+# Build output
+build/
+
+# Screenshots / local assets / generated thumbnails
+screenshots/
+attached_assets/
+**/.slide-thumbnails/
+
+# Temp fix scripts (root-level one-offs)
+fix-auth-bg.js
+improve-google-btn.js
+replace-auth-components.js
+update-auth-css.js
+safe-replace.js
+string-replace.js
+
+# Original archive was extracted during import; keep it in the workspace only.
+/zipFile.zip

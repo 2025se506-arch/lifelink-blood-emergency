@@ -1,0 +1,66 @@
+[
+  {
+    "id": "21e038cb-0c8d-486f-a8ed-0ed56db2c86e",
+    "position": 1,
+    "filepath": "src/pages/slides/LifeLinkCover.tsx",
+    "title": "LifeLink Blood Emergency",
+    "description": "Privacy-first emergency blood coordination and multimodal Health AI for Pakistan.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "66a862f2-eeb4-4090-9f07-747f8689850e",
+    "position": 2,
+    "filepath": "src/pages/slides/EmergencyGap.tsx",
+    "title": "The Emergency Care Gap",
+    "description": "The coordination and comprehension challenges families face during emergencies.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "fc3f6f2d-372b-4bb5-8ac9-fbe16f3931bf",
+    "position": 3,
+    "filepath": "src/pages/slides/DonorNetwork.tsx",
+    "title": "Smart Donor Network & Matching",
+    "description": "A privacy-first donor directory with compatibility screening and matching.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "dbe0fc3a-0fc4-45a9-8bef-ecf2e280fcd8",
+    "position": 4,
+    "filepath": "src/pages/slides/HealthcareEcosystem.tsx",
+    "title": "Complete Healthcare Ecosystem",
+    "description": "Emergency requests, hospitals, family care, messaging, and offline support.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a9b7f8fc-407d-4842-b14b-b05cc927ff73",
+    "position": 5,
+    "filepath": "src/pages/slides/HealthAIAssistant.tsx",
+    "title": "Multimodal Health AI Assistant",
+    "description": "A safe, persistent AI workspace for questions, images, and medical documents.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c0df2bb3-6ba6-43ee-9292-73f80e901b29",
+    "position": 6,
+    "filepath": "src/pages/slides/AIReportsInvoices.tsx",
+    "title": "AI Use Cases: Reports & Invoices",
+    "description": "Four examples for interpreting invoices, test results, prescriptions, and discharge summaries.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "fb7b7e5d-0470-40b7-a14e-b10395ed6b64",
+    "position": 7,
+    "filepath": "src/pages/slides/AITriageDailyCare.tsx",
+    "title": "AI Use Cases: Triage & Daily Care",
+    "description": "Four examples for red-flag triage, visual context, donor readiness, and language accessibility.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c765faeb-d53b-4938-97b7-8c2ae846e898",
+    "position": 8,
+    "filepath": "src/pages/slides/SafeTechnologyClose.tsx",
+    "title": "Saving Lives with Safe Technology",
+    "description": "LifeLink's safety foundations and invitation to join the network.",
+    "speakerNotes": ""
+  }
+]

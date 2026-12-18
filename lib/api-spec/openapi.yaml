@@ -1,0 +1,1228 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: dashboard
+    description: Donor and admin dashboard summaries
+  - name: donors
+    description: Donor registration and profiles
+  - name: requests
+    description: Emergency blood requests and responses
+  - name: alerts
+    description: In-app emergency alerts
+  - name: match-rooms
+    description: Private donor and requester coordination rooms
+  - name: eligibility
+    description: Configurable donor eligibility screening
+  - name: openai
+    description: AI-assisted health guidance
+  - name: hospitals
+    description: Hospital and blood-bank directory availability
+  - name: elder-care
+    description: Private medicine schedules and dose tracking
+  - name: family
+    description: Family circle members, alerts, SOS, and call handoff
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get the donor dashboard
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [dashboard]
+      summary: Get admin overview
+      responses:
+        "200":
+          description: Admin metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+  /donors:
+    get:
+      operationId: listDonors
+      tags: [donors]
+      summary: List donor matches
+      parameters:
+        - name: bloodGroup
+          in: query
+          schema:
+            $ref: "#/components/schemas/BloodGroup"
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: available
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Donors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Donor"
+    post:
+      operationId: createDonor
+      tags: [donors]
+      summary: Register a donor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DonorInput"
+      responses:
+        "201":
+          description: Created donor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Donor"
+  /donors/{donorId}:
+    get:
+      operationId: getDonor
+      tags: [donors]
+      summary: Get a donor profile
+      parameters:
+        - $ref: "#/components/parameters/DonorId"
+      responses:
+        "200":
+          description: Donor profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Donor"
+        "404":
+          description: Donor not found
+    patch:
+      operationId: updateDonor
+      tags: [donors]
+      summary: Update a donor profile
+      parameters:
+        - $ref: "#/components/parameters/DonorId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DonorUpdate"
+      responses:
+        "200":
+          description: Updated donor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Donor"
+  /donors/me:
+    get:
+      operationId: getMyDonor
+      tags: [donors]
+      summary: Get the signed-in user's donor profile
+      responses:
+        "200":
+          description: Current donor profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Donor"
+        "401":
+          description: Authentication required
+        "404":
+          description: Donor profile not found
+  /eligibility/check:
+    post:
+      operationId: checkEligibility
+      tags: [eligibility]
+      summary: Screen a donor for apparent eligibility
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EligibilityInput"
+      responses:
+        "200":
+          description: Eligibility screening result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EligibilityResult"
+  /openai/health-assistant:
+    post:
+      operationId: healthAssistant
+      tags: [openai]
+      summary: Get cautious health guidance from the AI assistant
+      description: Provides general educational guidance only. It does not diagnose, prescribe, or replace medical care.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HealthAssistantInput"
+      responses:
+        "200":
+          description: Health guidance response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthAssistantResult"
+        "400":
+          description: Invalid conversation
+        "401":
+          description: Authentication required
+        "503":
+          description: AI assistant unavailable
+  /requests:
+    get:
+      operationId: listBloodRequests
+      tags: [requests]
+      summary: List active blood requests
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: emergencyLevel
+          in: query
+          schema:
+            $ref: "#/components/schemas/EmergencyLevel"
+      responses:
+        "200":
+          description: Blood requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BloodRequest"
+    post:
+      operationId: createBloodRequest
+      tags: [requests]
+      summary: Create an emergency blood request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BloodRequestInput"
+      responses:
+        "201":
+          description: Created blood request with ranked matches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BloodRequest"
+  /requests/{requestId}:
+    get:
+      operationId: getBloodRequest
+      tags: [requests]
+      summary: Get an emergency request
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Blood request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BloodRequest"
+  /requests/{requestId}/respond:
+    post:
+      operationId: respondToBloodRequest
+      tags: [requests]
+      summary: Accept or decline an alert
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResponseInput"
+      responses:
+        "200":
+          description: Updated request response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestResponseResult"
+  /requests/{requestId}/complete:
+    post:
+      operationId: completeDonation
+      tags: [requests]
+      summary: Record a completed donation
+      parameters:
+        - $ref: "#/components/parameters/RequestId"
+      responses:
+        "200":
+          description: Completed donation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Donation"
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List in-app emergency alerts
+      responses:
+        "200":
+          description: Alerts for the current demo donor
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [alerts]
+      summary: List notifications for the signed-in user
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+        "401":
+          description: Authentication required
+  /notifications/{notificationId}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [alerts]
+      summary: Mark one notification as read
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Notification marked as read
+        "404":
+          description: Notification not found
+  /match-rooms:
+    get:
+      operationId: listMatchRooms
+      tags: [match-rooms]
+      summary: List private match rooms for the signed-in user
+      responses:
+        "200":
+          description: Match rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MatchRoom"
+  /match-rooms/{roomId}:
+    get:
+      operationId: getMatchRoom
+      tags: [match-rooms]
+      summary: Get a private match room
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+      responses:
+        "200":
+          description: Match room with coordination data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchRoomDetail"
+  /match-rooms/{roomId}/messages:
+    get:
+      operationId: listMatchMessages
+      tags: [match-rooms]
+      summary: List messages in a private match room
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+      responses:
+        "200":
+          description: Room messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MatchMessage"
+    post:
+      operationId: sendMatchMessage
+      tags: [match-rooms]
+      summary: Send a message in a private match room
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchMessageInput"
+      responses:
+        "201":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchMessage"
+  /match-rooms/{roomId}/events:
+    get:
+      operationId: streamMatchRoomEvents
+      tags: [match-rooms]
+      summary: Stream private match room events
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+      responses:
+        "200":
+          description: Server-sent room events
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /match-rooms/{roomId}/contacts:
+    post:
+      operationId: shareMatchContact
+      tags: [match-rooms]
+      summary: Share a phone or WhatsApp contact with the matched participant
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchContactInput"
+      responses:
+        "201":
+          description: Shared contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchContactShare"
+  /match-rooms/{roomId}/contacts/{shareId}:
+    delete:
+      operationId: revokeMatchContact
+      tags: [match-rooms]
+      summary: Revoke a shared phone or WhatsApp contact
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+        - $ref: "#/components/parameters/ShareId"
+      responses:
+        "204":
+          description: Contact revoked
+  /match-rooms/{roomId}/location:
+    post:
+      operationId: shareMatchLocation
+      tags: [match-rooms]
+      summary: Start or update temporary exact location sharing
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchLocationInput"
+      responses:
+        "200":
+          description: Active location share
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchLocationShare"
+    delete:
+      operationId: stopMatchLocation
+      tags: [match-rooms]
+      summary: Stop exact location sharing
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+      responses:
+        "204":
+          description: Location sharing stopped
+  /hospitals:
+    get:
+      operationId: listHospitals
+      tags: [hospitals]
+      summary: List hospitals and blood banks
+      parameters:
+        - name: city
+          in: query
+          schema: { type: string }
+        - name: kind
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Facilities
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Hospital" }
+  /hospitals/{hospitalId}/availability:
+    patch:
+      operationId: updateHospitalAvailability
+      tags: [hospitals]
+      summary: Update reported hospital capacity
+      parameters:
+        - $ref: "#/components/parameters/HospitalId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HospitalAvailabilityInput" }
+      responses:
+        "200":
+          description: Updated facility
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Hospital" }
+        "401": { description: Authentication required }
+        "404": { description: Hospital not found }
+  /elder/medicines:
+    get:
+      operationId: listMedicineReminders
+      tags: [elder-care]
+      summary: List medicine reminders for the signed-in user
+      responses:
+        "200":
+          description: Medicine reminders
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MedicineReminder" }
+        "401": { description: Authentication required }
+    post:
+      operationId: createMedicineReminder
+      tags: [elder-care]
+      summary: Create a medicine reminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MedicineReminderInput" }
+      responses:
+        "201":
+          description: Created reminder
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MedicineReminder" }
+        "400": { description: Invalid reminder }
+        "401": { description: Authentication required }
+  /elder/medicines/{reminderId}:
+    patch:
+      operationId: updateMedicineReminder
+      tags: [elder-care]
+      summary: Update a medicine reminder
+      parameters:
+        - $ref: "#/components/parameters/ReminderId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MedicineReminderUpdateInput" }
+      responses:
+        "200":
+          description: Updated reminder
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MedicineReminder" }
+        "401": { description: Authentication required }
+        "404": { description: Reminder not found }
+  /elder/medicines/{reminderId}/taken:
+    post:
+      operationId: markMedicineTaken
+      tags: [elder-care]
+      summary: Record a taken medicine dose
+      parameters:
+        - $ref: "#/components/parameters/ReminderId"
+      responses:
+        "200":
+          description: Updated reminder
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MedicineReminder" }
+        "401": { description: Authentication required }
+        "404": { description: Reminder not found }
+  /elder/medicines/{reminderId}/missed:
+    post:
+      operationId: markMedicineMissed
+      tags: [elder-care]
+      summary: Mark a missed dose and alert permitted family members
+      parameters:
+        - $ref: "#/components/parameters/ReminderId"
+      responses:
+        "200":
+          description: Missed-dose alert result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, recipients]
+                properties:
+                  status: { type: string, enum: [MISSED] }
+                  recipients: { type: integer }
+        "401": { description: Authentication required }
+  /family:
+    get:
+      operationId: listFamilyMembers
+      tags: [family]
+      summary: List the signed-in user's family circle
+      responses:
+        "200":
+          description: Family members
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FamilyMember" }
+        "401": { description: Authentication required }
+    post:
+      operationId: createFamilyMember
+      tags: [family]
+      summary: Add a trusted family member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FamilyMemberInput" }
+      responses:
+        "201":
+          description: Created family member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FamilyMember" }
+        "400": { description: Invalid family member }
+        "401": { description: Authentication required }
+  /family/{memberId}:
+    patch:
+      operationId: updateFamilyMemberPermissions
+      tags: [family]
+      summary: Update family alert and location permissions
+      parameters:
+        - $ref: "#/components/parameters/MemberId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FamilyMemberUpdateInput" }
+      responses:
+        "200":
+          description: Updated family member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FamilyMember" }
+        "401": { description: Authentication required }
+        "404": { description: Family member not found }
+  /family/alerts:
+    get:
+      operationId: listFamilyAlerts
+      tags: [family]
+      summary: List recent family alerts
+      responses:
+        "200":
+          description: Family alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FamilyAlert" }
+        "401": { description: Authentication required }
+  /family/sos:
+    post:
+      operationId: triggerFamilySos
+      tags: [family]
+      summary: Trigger a confirmed family SOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SosInput" }
+      responses:
+        "200":
+          description: SOS result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FamilyActionResult" }
+        "401": { description: Authentication required }
+  /family/call:
+    post:
+      operationId: startFamilyCall
+      tags: [family]
+      summary: Hand off an emergency group call to the family circle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FamilyCallInput" }
+      responses:
+        "200":
+          description: Group call handoff result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FamilyActionResult" }
+        "401": { description: Authentication required }
+components:
+  parameters:
+    DonorId:
+      name: donorId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ShareId:
+      name: shareId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    HospitalId:
+      name: hospitalId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ReminderId:
+      name: reminderId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    MemberId:
+      name: memberId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    BloodGroup:
+      type: string
+      enum: [A+, A-, B+, B-, AB+, AB-, O+, O-]
+    EmergencyLevel:
+      type: string
+      enum: [CRITICAL, URGENT, NORMAL]
+    VerificationStatus:
+      type: string
+      enum: [Unverified, "Phone Verified", "Identity Verified", "Blood Donation Verified", "Trusted Donor"]
+    Donor:
+      type: object
+      required: [id, name, bloodGroup, city, area, verificationStatus, availableForEmergency, eligibilityStatus, matchScore]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        phone: { type: string }
+        email: { type: ["string", "null"] }
+        city: { type: string }
+        province: { type: string }
+        area: { type: string }
+        bloodGroup: { $ref: "#/components/schemas/BloodGroup" }
+        gender: { type: ["string", "null"] }
+        age: { type: integer }
+        lastDonationDate: { type: ["string", "null"], format: date }
+        preferredContact: { type: string }
+        availableForEmergency: { type: boolean }
+        verificationStatus: { $ref: "#/components/schemas/VerificationStatus" }
+        verificationDate: { type: ["string", "null"], format: date }
+        eligibilityStatus: { type: string, enum: [Eligible, "Possibly Eligible", "Not Currently Eligible"] }
+        eligibilityReason: { type: string }
+        matchScore: { type: integer }
+        totalDonations: { type: integer }
+        emergencyDonations: { type: integer }
+        distanceKm: { type: number }
+        responseRate: { type: integer }
+    DonorInput:
+      type: object
+      required: [name, phone, city, province, area, bloodGroup, age, preferredContact, availableForEmergency]
+      properties:
+        name: { type: string, minLength: 2 }
+        phone: { type: string, minLength: 10 }
+        email: { type: ["string", "null"], format: email }
+        city: { type: string }
+        province: { type: string }
+        area: { type: string }
+        bloodGroup: { $ref: "#/components/schemas/BloodGroup" }
+        gender: { type: ["string", "null"] }
+        age: { type: integer, minimum: 16, maximum: 80 }
+        dateOfBirth: { type: ["string", "null"], format: date }
+        lastDonationDate: { type: ["string", "null"], format: date }
+        preferredContact: { type: string }
+        availableForEmergency: { type: boolean }
+    DonorUpdate:
+      type: object
+      properties:
+        phone: { type: string }
+        email: { type: ["string", "null"], format: email }
+        city: { type: string }
+        province: { type: string }
+        area: { type: string }
+        preferredContact: { type: string }
+        availableForEmergency: { type: boolean }
+        lastDonationDate: { type: ["string", "null"], format: date }
+    EligibilityInput:
+      type: object
+      required: [age, lastDonationDate, gender]
+      properties:
+        age: { type: integer }
+        lastDonationDate: { type: ["string", "null"], format: date }
+        gender: { type: ["string", "null"] }
+    EligibilityResult:
+      type: object
+      required: [status, reason, disclaimer]
+      properties:
+        status: { type: string, enum: [Eligible, "Possibly Eligible", "Not Currently Eligible"] }
+        reason: { type: string }
+        nextEligibleDate: { type: ["string", "null"], format: date }
+        disclaimer: { type: string }
+    BloodRequest:
+      type: object
+      required: [id, requestId, patientName, bloodGroup, units, hospitalName, city, area, emergencyLevel, requiredBy, status, matches, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        requestId: { type: string }
+        patientName: { type: string }
+        bloodGroup: { $ref: "#/components/schemas/BloodGroup" }
+        units: { type: integer, minimum: 1 }
+        hospitalName: { type: string }
+        city: { type: string }
+        area: { type: string }
+        emergencyLevel: { $ref: "#/components/schemas/EmergencyLevel" }
+        requiredBy: { type: string, format: date-time }
+        attendantName: { type: string }
+        attendantPhone: { type: string }
+        notes: { type: ["string", "null"] }
+        status: { type: string, enum: [PENDING, MATCHED, ACCEPTED, COMPLETED, CANCELLED] }
+        createdAt: { type: string, format: date-time }
+        priorityScore: { type: integer }
+        aiPriority: { $ref: "#/components/schemas/AiPriority" }
+        matches:
+          type: array
+          items: { $ref: "#/components/schemas/Donor" }
+    BloodRequestInput:
+      type: object
+      required: [patientName, bloodGroup, units, hospitalName, city, area, emergencyLevel, requiredBy, attendantName, attendantPhone]
+      properties:
+        patientName: { type: string, minLength: 2 }
+        bloodGroup: { $ref: "#/components/schemas/BloodGroup" }
+        units: { type: integer, minimum: 1, maximum: 20 }
+        hospitalName: { type: string }
+        city: { type: string }
+        area: { type: string }
+        emergencyLevel: { $ref: "#/components/schemas/EmergencyLevel" }
+        requiredBy: { type: string, format: date-time }
+        attendantName: { type: string }
+        attendantPhone: { type: string }
+        notes: { type: ["string", "null"] }
+        latitude: { type: ["number", "null"] }
+        longitude: { type: ["number", "null"] }
+    AiPriority:
+      type: object
+      required: [level, reason]
+      properties:
+        level: { $ref: "#/components/schemas/EmergencyLevel" }
+        reason: { type: string }
+    Alert:
+      type: object
+      required: [id, requestId, requestCode, title, message, status, createdAt, donor]
+      properties:
+        id: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        requestCode: { type: string }
+        title: { type: string }
+        message: { type: string }
+        status: { type: string, enum: [SENT, VIEWED, ACCEPTED, DECLINED, "NO RESPONSE", COMPLETED, CANCELLED] }
+        createdAt: { type: string, format: date-time }
+        donor: { $ref: "#/components/schemas/Donor" }
+        hospitalName: { type: string }
+        city: { type: string }
+        bloodGroup: { $ref: "#/components/schemas/BloodGroup" }
+        units: { type: integer }
+        emergencyLevel: { $ref: "#/components/schemas/EmergencyLevel" }
+    Notification:
+      type: object
+      required: [id, type, title, message, read, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string }
+        title: { type: string }
+        message: { type: string }
+        link: { type: ["string", "null"] }
+        read: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    RequestResponseResult:
+      type: object
+      required: [alertId, status, requestCode, requesterUserId, requesterName, message]
+      properties:
+        alertId: { type: string, format: uuid }
+        roomId: { type: ["string", "null"], format: uuid }
+        status: { type: string, enum: [ACCEPTED, DECLINED] }
+        requestCode: { type: string }
+        requesterUserId: { type: string }
+        requesterEmail: { type: ["string", "null"], format: email }
+        requesterName: { type: string }
+        message: { type: string }
+    ResponseInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ACCEPTED, DECLINED] }
+    Donation:
+      type: object
+      required: [id, requestId, date, hospitalName, bloodGroup, units, status]
+      properties:
+        id: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        hospitalName: { type: string }
+        bloodGroup: { $ref: "#/components/schemas/BloodGroup" }
+        units: { type: integer }
+        status: { type: string, enum: [COMPLETED, CANCELLED] }
+        emergency: { type: boolean }
+    Dashboard:
+      type: object
+      required: [alerts, upcoming, notifications, matchRooms]
+      properties:
+        donor:
+          anyOf:
+            - $ref: "#/components/schemas/Donor"
+            - type: "null"
+        stats:
+          anyOf:
+            - type: object
+              required: [totalDonations, emergencyDonations, currentEligibility, lastDonation]
+              properties:
+                totalDonations: { type: integer }
+                emergencyDonations: { type: integer }
+                currentEligibility: { type: string }
+                lastDonation: { type: ["string", "null"], format: date }
+            - type: "null"
+        alerts:
+          type: array
+          items: { $ref: "#/components/schemas/Alert" }
+        upcoming:
+          type: array
+          items: { $ref: "#/components/schemas/Donation" }
+        notifications:
+          type: array
+          items: { $ref: "#/components/schemas/Notification" }
+        matchRooms:
+          type: array
+          items: { $ref: "#/components/schemas/MatchRoom" }
+    AdminOverview:
+      type: object
+      required: [totalDonors, verifiedDonors, activeRequests, criticalRequests, successfulMatches, pendingRequests, donationsCompleted, donorsByCity, bloodGroupAvailability, recentAlerts]
+      properties:
+        totalDonors: { type: integer }
+        verifiedDonors: { type: integer }
+        activeRequests: { type: integer }
+        criticalRequests: { type: integer }
+        successfulMatches: { type: integer }
+        pendingRequests: { type: integer }
+        donationsCompleted: { type: integer }
+        donorsByCity:
+          type: array
+          items:
+            type: object
+            required: [city, count]
+            properties:
+              city: { type: string }
+              count: { type: integer }
+        bloodGroupAvailability:
+          type: array
+          items:
+            type: object
+            required: [bloodGroup, count]
+            properties:
+              bloodGroup: { $ref: "#/components/schemas/BloodGroup" }
+              count: { type: integer }
+        recentAlerts:
+          type: array
+          items: { $ref: "#/components/schemas/Alert" }
+    MatchRole:
+      type: string
+      enum: [DONOR, REQUESTER]
+    MatchContactType:
+      type: string
+      enum: [PHONE, WHATSAPP]
+    MatchRoom:
+      type: object
+      required: [id, requestId, requestCode, patientName, bloodGroup, units, hospitalName, city, area, emergencyLevel, requiredBy, status, role, counterpart, lastMessageAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        requestCode: { type: string }
+        patientName: { type: string }
+        bloodGroup: { $ref: "#/components/schemas/BloodGroup" }
+        units: { type: integer }
+        hospitalName: { type: string }
+        city: { type: string }
+        area: { type: string }
+        emergencyLevel: { $ref: "#/components/schemas/EmergencyLevel" }
+        requiredBy: { type: string, format: date-time }
+        status: { type: string, enum: [ACTIVE, COMPLETED, CLOSED] }
+        role: { $ref: "#/components/schemas/MatchRole" }
+        counterpart:
+          type: object
+          required: [name, role, city]
+          properties:
+            name: { type: string }
+            role: { $ref: "#/components/schemas/MatchRole" }
+            city: { type: string }
+        lastMessageAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+    MatchMessage:
+      type: object
+      required: [id, roomId, senderRole, body, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        roomId: { type: string, format: uuid }
+        senderRole: { $ref: "#/components/schemas/MatchRole" }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+    MatchMessageInput:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1, maxLength: 2000 }
+    MatchContactShare:
+      type: object
+      required: [id, type, value, sharedByRole, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/MatchContactType" }
+        value: { type: string }
+        sharedByRole: { $ref: "#/components/schemas/MatchRole" }
+        createdAt: { type: string, format: date-time }
+    MatchContactInput:
+      type: object
+      required: [type]
+      properties:
+        type: { $ref: "#/components/schemas/MatchContactType" }
+    MatchLocationInput:
+      type: object
+      required: [latitude, longitude, expiresInMinutes]
+      properties:
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        accuracy: { type: ["number", "null"], minimum: 0 }
+        expiresInMinutes: { type: integer, minimum: 1, maximum: 30 }
+    MatchLocationShare:
+      type: object
+      required: [id, latitude, longitude, accuracy, expiresAt, sharedByRole, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        accuracy: { type: ["number", "null"] }
+        expiresAt: { type: string, format: date-time }
+        sharedByRole: { $ref: "#/components/schemas/MatchRole" }
+        updatedAt: { type: string, format: date-time }
+    MatchRoomDetail:
+      allOf:
+        - $ref: "#/components/schemas/MatchRoom"
+        - type: object
+          required: [messages, contacts, locations]
+          properties:
+            messages:
+              type: array
+              items: { $ref: "#/components/schemas/MatchMessage" }
+            contacts:
+              type: array
+              items: { $ref: "#/components/schemas/MatchContactShare" }
+            locations:
+              type: array
+              items: { $ref: "#/components/schemas/MatchLocationShare" }
+    HealthAssistantMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, minLength: 1, maxLength: 4000 }
+    HealthAssistantInput:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items: { $ref: "#/components/schemas/HealthAssistantMessage" }
+    HealthAssistantResult:
+      type: object
+      required: [message, urgent, safetyNote]
+      properties:
+        message: { type: string }
+        urgent: { type: boolean }
+        safetyNote: { type: string }
+    Hospital:
+      type: object
+      required: [id, name, kind, city, area, address, phone, emergencyPhone, mapsQuery, services, bedsAvailable, oxygenAvailable, availabilityUpdatedAt, verified]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string }
+        city: { type: string }
+        area: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        emergencyPhone: { type: ["string", "null"] }
+        mapsQuery: { type: string }
+        services: { type: string }
+        bedsAvailable: { type: ["integer", "null"], minimum: 0 }
+        oxygenAvailable: { type: ["boolean", "null"] }
+        availabilityUpdatedAt: { type: ["string", "null"], format: date-time }
+        verified: { type: boolean }
+    HospitalAvailabilityInput:
+      type: object
+      properties:
+        bedsAvailable: { type: ["integer", "null"], minimum: 0 }
+        oxygenAvailable: { type: ["boolean", "null"] }
+    MedicineReminder:
+      type: object
+      required: [id, name, dosage, frequency, scheduleTime, notes, active, lastTakenAt, takenCount]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        dosage: { type: string }
+        frequency: { type: string }
+        scheduleTime: { type: string }
+        notes: { type: ["string", "null"] }
+        active: { type: boolean }
+        lastTakenAt: { type: ["string", "null"], format: date-time }
+        takenCount: { type: integer, minimum: 0 }
+    MedicineReminderInput:
+      type: object
+      required: [name, dosage, frequency, scheduleTime]
+      properties:
+        name: { type: string, minLength: 1 }
+        dosage: { type: string, minLength: 1 }
+        frequency: { type: string, minLength: 1 }
+        scheduleTime: { type: string, minLength: 1 }
+        notes: { type: ["string", "null"] }
+    MedicineReminderUpdateInput:
+      type: object
+      properties:
+        name: { type: ["string", "null"] }
+        dosage: { type: ["string", "null"] }
+        frequency: { type: ["string", "null"] }
+        scheduleTime: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        active: { type: ["boolean", "null"] }
+    FamilyMember:
+      type: object
+      required: [id, name, relation, phone, email, status, alertsEnabled, locationAllowed]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        relation: { type: string }
+        phone: { type: ["string", "null"] }
+        email: { type: ["string", "null"], format: email }
+        status: { type: string }
+        alertsEnabled: { type: boolean }
+        locationAllowed: { type: boolean }
+    FamilyMemberInput:
+      type: object
+      required: [name, relation]
+      properties:
+        name: { type: string, minLength: 1 }
+        relation: { type: string, minLength: 1 }
+        phone: { type: ["string", "null"] }
+        email: { type: ["string", "null"], format: email }
+        alertsEnabled: { type: boolean, default: true }
+        locationAllowed: { type: boolean, default: false }
+    FamilyMemberUpdateInput:
+      type: object
+      properties:
+        alertsEnabled: { type: ["boolean", "null"] }
+        locationAllowed: { type: ["boolean", "null"] }
+    FamilyAlert:
+      type: object
+      required: [id, familyMemberId, type, title, message, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        familyMemberId: { type: ["string", "null"], format: uuid }
+        type: { type: string }
+        title: { type: string }
+        message: { type: string }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+    SosInput:
+      type: object
+      required: [shareLocation]
+      properties:
+        latitude: { type: ["number", "null"], minimum: -90, maximum: 90 }
+        longitude: { type: ["number", "null"], minimum: -180, maximum: 180 }
+        shareLocation: { type: boolean }
+    FamilyCallInput:
+      type: object
+      required: [shareLocation]
+      properties:
+        shareLocation: { type: boolean }
+        latitude: { type: ["number", "null"], minimum: -90, maximum: 90 }
+        longitude: { type: ["number", "null"], minimum: -180, maximum: 180 }
+    FamilyActionResult:
+      type: object
+      required: [id, status, locationShared, recipients]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string }
+        locationShared: { type: boolean }
+        recipients: { type: integer, minimum: 0 }
+

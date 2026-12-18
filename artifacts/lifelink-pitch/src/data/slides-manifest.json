@@ -1,0 +1,82 @@
+[
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440001",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide1Title.tsx",
+    "title": "LifeLink Blood Emergency",
+    "description": "Hackathon title slide — drawing LL-HCK-001",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440002",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide2Problem.tsx",
+    "title": "The Problem",
+    "description": "Blood shortage crisis in Pakistan and South Asia",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440003",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide3Solution.tsx",
+    "title": "Our Solution",
+    "description": "LifeLink platform — 9 core modules",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440004",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide4Features.tsx",
+    "title": "Feature Blueprint",
+    "description": "All 9 features in a specification grid",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440005",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide5Architecture.tsx",
+    "title": "System Architecture",
+    "description": "4-tier system: User → Frontend → Backend → Database + External APIs",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440006",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide6TechSpecs.tsx",
+    "title": "Technical Specifications",
+    "description": "Blueprint-style dotted-leader spec table",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440007",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide7HowItWorks.tsx",
+    "title": "How It Works",
+    "description": "5-step operational flow: Register → Request → Match → SOS → Assist",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440008",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide8Offline.tsx",
+    "title": "Offline and PWA Capabilities",
+    "description": "Service Worker caching, PWA install, background sync",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440009",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide9Admin.tsx",
+    "title": "Admin Panel and AI Assistant",
+    "description": "Platform control panel and Groq-powered health assistant",
+    "speakerNotes": ""
+  },
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440010",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide10Impact.tsx",
+    "title": "Impact and Mission",
+    "description": "230M population, 10-min match goal, mission statement, lifelinks.site",
+    "speakerNotes": ""
+  }
+]
