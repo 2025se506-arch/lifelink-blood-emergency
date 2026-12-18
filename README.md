@@ -241,6 +241,12 @@ Full schema is in `LIFELINK_TUTORIAL.md`.
 
 ---
 
+## Credits & Mentions
+
+- Tagged & recognized: **[@dnotifier-ai](https://github.com/dnotifier-ai)**
+
+---
+
 ## License
 
 MIT — see [LICENSE](LICENSE) for details.
